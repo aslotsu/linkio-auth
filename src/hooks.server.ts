@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { applySecurityHeaders } from '$lib/server/securityHeaders';
 import { env } from '$env/dynamic/public';
 import type { Handle } from '@sveltejs/kit';
 
@@ -70,8 +71,9 @@ const sessionContext: Handle = async ({ event, resolve }) => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
-	return supabase({
+	const response = await supabase({
 		event,
 		resolve: (event) => sessionContext({ event, resolve })
 	});
+	return applySecurityHeaders(response);
 };
